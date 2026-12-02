@@ -35,7 +35,7 @@ My commits ran from "I'm at a happy place" on April 4 to "orgonized code a bit" 
 
 **1. Two wording fixes**
 
-*Why:* one of the sample tasks was a joke about firing the instructor, by first name. It's now "Update my resume". A variable named `arrayOfPositiveCrap` is now `positiveMessages`.
+*Why:* one of the sample tasks was an unprofessional joke that named a real person. It's now "Update my resume". A variable named `arrayOfPositiveCrap` is now `positiveMessages`.
 
 **2. The list was empty when the page opened**
 
