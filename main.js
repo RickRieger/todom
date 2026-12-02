@@ -108,7 +108,7 @@ function editList(){
     const index = id.charAt(id.length -1);
     tasks[index].complete = !tasks[index].complete;
     if (tasks[index].complete){
-      positiveElement.innerText = random(arrayOfPositiveCrap);
+      positiveElement.innerText = random(positiveMessages);
     }
   }
   else if (this.checked !== true){
