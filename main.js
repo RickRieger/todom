@@ -105,7 +105,7 @@ function editList(){
  
   if(this.checked){
     const id = this.id;
-    const index = id.charAt(id.length -1);
+    const index = Number(id.match(/\d+$/)[0]); // every digit at the end, not just the last one
     tasks[index].complete = !tasks[index].complete;
     if (tasks[index].complete){
       positiveElement.innerText = random(positiveMessages);
@@ -113,7 +113,7 @@ function editList(){
   }
   else if (this.checked !== true){
     const id = this.id;
-    const index = id.charAt(id.length -1);
+    const index = Number(id.match(/\d+$/)[0]); // every digit at the end, not just the last one
     tasks[index].complete = false;
   }
   taskList.innerHTML = ''
@@ -126,7 +126,7 @@ function editList2(){
   }
   else if (this.id.includes('delete')){
     const id = this.id;
-    const index = id.charAt(id.length -1);
+    const index = Number(id.match(/\d+$/)[0]); // every digit at the end, not just the last one
     removeItemFromTheTaskList(index);
   }
   taskList.innerText = ''
