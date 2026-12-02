@@ -1,7 +1,7 @@
 const random = function(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
 };
-const arrayOfPositiveCrap = [
+const positiveMessages = [
     'Man, you really know how to take care of business!',
     'Yes! Keep it going!',
     'Are you always this productive?',

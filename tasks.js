@@ -2,7 +2,7 @@ const tasks = [
   {
     priority: 'high',
     category:'Work',
-    text: 'Fire Alex!!!',
+    text: 'Update my resume',
     complete: false,
     id: '',
   },

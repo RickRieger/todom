@@ -160,3 +160,44 @@ input{
   color:whitesmoke;
   font-size: 1.5rem;
 }
+
+/* ----- Added in 2026 ----- */
+
+/* The form only exists so Enter adds a task; display: contents keeps its
+   two rows laid out exactly as before, as if the form weren't there */
+#task-form {
+  display: contents;
+}
+
+/* The edit and delete icons are buttons now, so the keyboard can reach
+   them; this keeps them looking like plain icons */
+.icon-button {
+  border: none;
+  background: none;
+  padding: 0 2px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-button:focus-visible,
+.task-row input[type='checkbox']:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.class-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.category {
+  font-size: 0.9rem;
+  color: #e8f4f8;
+  font-style: italic;
+}
+
+.edit-input {
+  font-size: 1.4rem;
+  width: 12em;
+}

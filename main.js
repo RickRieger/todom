@@ -1,176 +1,186 @@
-// Defined as global variable so the innerText can be cleared from other functions
+// The to-do list lives in the `tasks` array (tasks.js). The page is always
+// redrawn from that array: change the array, then call renderTasks().
+
 const taskList = document.querySelector('#task-list');
+const taskForm = document.querySelector('#task-form');
+const taskInput = document.querySelector('#task');
+const categoryInput = document.querySelector('#category');
+const priorityInput = document.querySelector('#priority');
 
-// DISPLAY 'tasks' objects to the DOM. 
+// Which Bootstrap badge color each priority gets
+const PRIORITY_BADGES = {
+  high: 'bg-danger',
+  medium: 'bg-warning text-dark',
+  low: 'bg-secondary',
+};
 
-const displayEachTaskToDom = function(task) {
-  
-  // Create elements and set it's innerText to new task
-  const parentDiv = document.createElement('div');
-  const divChild1 = document.createElement('div');
-  const pTag = document.createElement('p');
-  const divChild2 = document.createElement('div');
+
+/***************
+ * DRAWING     *
+ ***************/
+
+// A small button holding a Font Awesome icon. The icon itself is hidden
+// from screen readers; the button's label says what it does.
+function createIconButton(iconClass, label, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-button';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  const icon = document.createElement('i');
+  icon.className = iconClass;
+  icon.setAttribute('aria-hidden', 'true');
+  button.appendChild(icon);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+// One row: [checkbox] task text [priority] category ...... [edit] [delete]
+function createTaskRow(task, index) {
+  const row = document.createElement('div');
+  row.className = 'task-row';
+
+  const left = document.createElement('div');
+  left.className = 'class-row';
+
   const checkBox = document.createElement('input');
   checkBox.type = 'checkbox';
-  const iconEdit = document.createElement('i');
-  const iconTrash = document.createElement('i');
-  checkBox.className = "";
-  iconEdit.className = "fas fa-edit";
-  iconTrash.className = "fas fa-trash-alt";
-  parentDiv.className = "task-row";
-  divChild1.className = "class-row";
-  divChild2.className = "class-row";
-  taskList.appendChild(parentDiv);
-  parentDiv.appendChild(divChild1);
-  parentDiv.appendChild(divChild2);
-  divChild1.appendChild(checkBox);
-  divChild1.appendChild(pTag);
-  divChild2.appendChild(iconEdit);
-  divChild2.appendChild(iconTrash);
-  
-  // Display the task to the DOM 
-  pTag.innerText = (task.text);
-  
-  // Assign a matching ID to the DOM element based on it's index
-  
-  task.id = (tasks.indexOf(task));
-  checkBox.id = `complete${task.id}`;
-  iconEdit.id = `edit${task.id}`;
-  iconTrash.id = `delete${task.id}`;
-  
-  // Gives the pTag a `complete` class if the 'task object' indicates it as so.
-  
-  if(task.complete === true){
-    pTag.classList = 'complete';
+  checkBox.id = `complete${index}`;
+  checkBox.checked = task.complete;
+  checkBox.setAttribute('aria-label', `Done: ${task.text}`);
+  checkBox.addEventListener('change', function () {
+    setComplete(index, checkBox.checked);
+  });
+
+  const text = document.createElement('p');
+  text.innerText = task.text;
+  if (task.complete) {
+    text.className = 'complete';
   }
-  if (task.complete === true){
-    checkBox.checked = true;
-  };
 
-};
+  // Priority and category were collected but never shown; now they are
+  const priority = document.createElement('span');
+  priority.className = `badge ${PRIORITY_BADGES[task.priority] || 'bg-secondary'}`;
+  priority.innerText = task.priority;
 
-
-
-// Loops through the Tasks array and calls the above function 'displayEachTaskToDom'
-// for each item in the array.  
-function loopThroughTasksAndSetEventListeners(){
-  for (const task of tasks){
-    displayEachTaskToDom(task);
+  left.appendChild(checkBox);
+  left.appendChild(text);
+  left.appendChild(priority);
+  if (task.category) {
+    const category = document.createElement('span');
+    category.className = 'category';
+    category.innerText = task.category;
+    left.appendChild(category);
   }
-  // Add an event listener to each new icon added for editing
-  const checkBoxes = document.querySelectorAll('input[type = checkbox]');
-  for (const box of checkBoxes){
-    box.addEventListener('change', editList);
-  }
-  const icons = document.querySelectorAll('.fas');
-  for (const icon of icons){
-    icon.addEventListener('click', editList2);
-  }
-  calculatePercentage()
-};
 
-function grabNewTaskAndUpdateList(){
-  
-  const dropDownValue = document.querySelector('.form-select').value;
-  const taskInputBox = document.querySelector('#task');
-  const categoryInputBox = document.querySelector('#category');
-  const task = {
-    priority: dropDownValue,
-    category: categoryInputBox.value,
-    text: taskInputBox.value,
+  const right = document.createElement('div');
+  right.className = 'class-row';
+  right.appendChild(createIconButton('fas fa-edit', `Edit: ${task.text}`, function () {
+    startEditing(text, index);
+  }));
+  right.appendChild(createIconButton('fas fa-trash-alt', `Delete: ${task.text}`, function () {
+    deleteTask(index);
+  }));
+
+  row.appendChild(left);
+  row.appendChild(right);
+  return row;
+}
+
+// Redraw the whole list from the tasks array, then update the percentage
+function renderTasks() {
+  taskList.innerHTML = '';
+  tasks.forEach(function (task, index) {
+    task.id = index;
+    taskList.appendChild(createTaskRow(task, index));
+  });
+  calculatePercentage();
+}
+
+
+/***************
+ * CHANGES     *
+ ***************/
+
+// The form's submit event fires for the Add button and for Enter in
+// either box. preventDefault stops the browser from reloading the page.
+function addTask(event) {
+  event.preventDefault();
+  const text = taskInput.value.trim();
+  if (text === '') {
+    taskInput.focus();
+    return; // nothing to add
+  }
+  tasks.push({
+    priority: priorityInput.value,
+    category: categoryInput.value.trim(),
+    text: text,
     complete: false,
-  };
-  // Add a task to the array of tasks.
-  tasks.push(task);
+  });
+  taskInput.value = '';
+  categoryInput.value = '';
+  renderTasks();
+  taskInput.focus();
+}
 
-  // Clears the task list and clears the input fields.
-  taskList.innerText = '';
-  taskInputBox.value = '';
-  categoryInputBox.value = '';
-  // Update what should show in the browser.
-  loopThroughTasksAndSetEventListeners();
-  console.log(tasks);
-};
+// Checking a task off also shows a random bit of encouragement
+function setComplete(index, complete) {
+  tasks[index].complete = complete;
+  if (complete) {
+    positiveElement.innerText = random(positiveMessages);
+  }
+  renderTasks();
+}
 
-// REMOVE an item from the 'tasks' list array. 
-
-function removeItemFromTheTaskList(index){
+function deleteTask(index) {
   tasks.splice(index, 1);
-  loopThroughTasksAndSetEventListeners();
-  console.log(tasks);
+  renderTasks();
 }
 
-// Handles an edit to the list of tasks
-function editList(){
- 
-  if(this.checked){
-    const id = this.id;
-    const index = id.charAt(id.length -1);
-    tasks[index].complete = !tasks[index].complete;
-    if (tasks[index].complete){
-      positiveElement.innerText = random(arrayOfPositiveCrap);
+// Swap the task's text for a text box. Enter (or clicking away) saves,
+// Escape cancels, and an empty box keeps the old text.
+function startEditing(textElement, index) {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'edit-input';
+  input.maxLength = 26;
+  input.value = tasks[index].text;
+  input.setAttribute('aria-label', 'Edit task');
+  textElement.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let finished = false;
+  function finish(save) {
+    if (finished) {
+      return;
     }
+    finished = true;
+    const newText = input.value.trim();
+    if (save && newText !== '') {
+      tasks[index].text = newText;
+    }
+    renderTasks();
   }
-  else if (this.checked !== true){
-    const id = this.id;
-    const index = id.charAt(id.length -1);
-    tasks[index].complete = false;
-  }
-  taskList.innerHTML = ''
-  loopThroughTasksAndSetEventListeners();
-};
 
-function editList2(){
-  if (this.id.includes('edit')){
-    console.log('edit');
-  }
-  else if (this.id.includes('delete')){
-    const id = this.id;
-    const index = id.charAt(id.length -1);
-    removeItemFromTheTaskList(index);
-  }
-  taskList.innerText = ''
-  loopThroughTasksAndSetEventListeners();
-
-
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      finish(true);
+    } else if (event.key === 'Escape') {
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', function () {
+    finish(true);
+  });
 }
 
-// listen for click event with submit button
-const addButton = document.querySelector('#submit');
-addButton.addEventListener('click', grabNewTaskAndUpdateList);
 
+/***************
+ * START       *
+ ***************/
 
+taskForm.addEventListener('submit', addTask);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// // Code below is not yet in use.
-// // A function that clears all tasks from the DOM.
-// // Test it in the console and see if your list disappears!
-
-
-// function clearList(){
-//   tasks.splice(0, tasks.length);
-// }
-
-// // A function that refreshes our page by calling each of the two above functions. Since printing all tasks onto the DOM is based on our tasks array, if we make a change to our tasks array, we can simply call this function, which will make our DOM match our tasks array by simply clearing the page and repopulating it according to our tasks' new state.
-
-// function updateBrowser(){
-//   loopThroughTasksAndSetEventListeners();
-//   clearList();
-// }
+// Show the starting list (and its percentage) as soon as the page loads
+renderTasks();
