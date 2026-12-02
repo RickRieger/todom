@@ -139,6 +139,9 @@ function editList2(){
 const addButton = document.querySelector('#submit');
 addButton.addEventListener('click', grabNewTaskAndUpdateList);
 
+// Show the starting list (and its percentage) as soon as the page loads
+loopThroughTasksAndSetEventListeners();
+
 
 
 
